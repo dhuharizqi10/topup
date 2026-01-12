@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Top Up Game & Pulsa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial,sans-serif;background:#f5f6fa;margin:0}
+header{background:#111;color:#fff;padding:15px;text-align:center;font-size:20px}
+.container{max-width:800px;margin:auto;padding:15px}
+.game{background:#fff;border-radius:12px;padding:15px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1);margin-bottom:10px}
+.game img{width:80px;height:80px;object-fit:cover}
+.card{background:#fff;border-radius:12px;padding:15px;margin-top:15px}
+.paket{border:1px solid #ccc;padding:10px;border-radius:8px;margin:5px;cursor:pointer}
+.paket:hover{background:#eaffea}
+select,input,button{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:1px solid #ccc;font-size:14px}
+button{background:#4caf50;color:#fff;border:none;font-weight:bold;cursor:pointer}
+button:hover{background:#43a047}
+</style>
+</head>
+<body><header>Top Up Game & Pulsa</header>
+<div class="container"><div class="game" onclick="selectGame('Free Fire')">
+  <img src="https://i.ibb.co/1fytfL9/ff.png" alt="Free Fire">
+  <p>Free Fire</p>
+</div>
+<div class="game" onclick="selectGame('Mobile Legends')">
+  <img src="https://i.ibb.co/3s8F0x1/ml.png" alt="Mobile Legends">
+  <p>Mobile Legends</p>
+</div>
+<div class="game" onclick="selectGame('Bloods Strike')">
+  <img src="https://i.ibb.co/Y7pFGr2/bloods.png" alt="Bloods Strike">
+  <p>Bloods Strike</p>
+</div>
+<div class="game" onclick="selectGame('Pulsa')">
+  <img src="https://i.ibb.co/0cS8WgR/pulsa.png" alt="Pulsa">
+  <p>Isi Pulsa</p>
+</div><div id="form" style="display:none">
+  <div class="card">
+    <h3 id="gameTitle">Top Up</h3>
+    <input id="idgame" placeholder="Masukkan ID / Nomor">
+  </div>  <div class="card">
+    <h3>Pilih Paket</h3>
+    <div id="paketList"></div>
+  </div>  <div class="card">
+    <h3>Metode Pembayaran</h3>
+    <select id="payment"></select>
+  </div><button onclick="checkout()">Checkout WhatsApp</button>
+
+</div></div><script>
+const data={
+  "Free Fire":[
+    {name:"10 Diamonds",price:1690},{name:"15 Diamonds",price:2690},{name:"20 Diamonds",price:3690},{name:"30 Diamonds",price:4690},{name:"40 Diamonds",price:6690},{name:"60 Diamonds",price:8690},{name:"75 Diamonds",price:9690},{name:"80 Diamonds",price:10690},{name:"95 Diamonds",price:12690},{name:"100 Diamonds",price:13690},{name:"130 Diamonds",price:17690},{name:"150 Diamonds",price:19690},{name:"160 Diamonds",price:21690},{name:"180 Diamonds",price:23690},{name:"200 Diamonds",price:25690},{name:"210 Diamonds",price:26690},{name:"250 Diamonds",price:32690},{name:"280 Diamonds",price:35690},{name:"300 Diamonds",price:38690},{name:"355 Diamonds",price:44690},{name:"400 Diamonds",price:50690},{name:"500 Diamonds",price:62690},{name:"515 Diamonds",price:65690},{name:"600 Diamonds",price:76690},{name:"720 Diamonds",price:88690},{name:"790 Diamonds",price:98690},{name:"860 Diamonds",price:106690},{name:"1000 Diamonds",price:124690},
+    {name:"FF Level Up Pass Lv 6",price:6690},{name:"FF Level Up Pass Lv 10",price:9690},{name:"FF Level Up Pass Lv 20 A",price:10690},{name:"FF Level Up Pass Lv 20 B",price:14690},{name:"FF BP Card",price:42690}
+  ],
+  "Mobile Legends":[
+    {name:"56 Diamonds",price:14690},{name:"60 Diamonds",price:15690},{name:"65 Diamonds",price:16690},{name:"71 Diamonds",price:17690},{name:"80 Diamonds",price:20690},{name:"86 Diamonds",price:21690},{name:"100 Diamonds",price:25690},{name:"110 Diamonds",price:27690},{name:"128 Diamonds",price:32690},{name:"140 Diamonds",price:35690},{name:"170 Diamonds",price:42690},{name:"200 Diamonds",price:50690},{name:"257 Diamonds",price:63690},{name:"300 Diamonds",price:72690},{name:"344 Diamonds",price:83690},{name:"400 Diamonds",price:96690},{name:"514 Diamonds",price:123690},{name:"600 Diamonds",price:145690},{name:"706 Diamonds",price:170690},{name:"878 Diamonds",price:210690},{name:"1050 Diamonds",price:250690},{name:"Twilight Pass",price:142690},{name:"Weekly Diamond Pass",price:28790}
+  ],
+  "Bloods Strike":[
+    {name:"100 Gold",price:12890},{name:"300 Gold",price:34290},{name:"500 Gold",price:56790},{name:"1000 Gold",price:117690},{name:"Level Up Pass",price:26290}
+  ],
+  "Pulsa":[
+    {name:"5000",price:6500},{name:"10000",price:11200},{name:"15000",price:16000},{name:"20000",price:20999},{name:"25000",price:25999},{name:"30000",price:30999},{name:"35000",price:35999},{name:"40000",price:40750},{name:"45000",price:45750},{name:"50000",price:50750},{name:"55000",price:55750},{name:"60000",price:60700},{name:"65000",price:65700},{name:"70000",price:70700},{name:"75000",price:75700},{name:"80000",price:80600},{name:"85000",price:85600},{name:"90000",price:90600},{name:"95000",price:95600},{name:"100000",price:100500},{name:"150000",price:150500},{name:"200000",price:200500}
+  ]
+};
+
+let selectedGame="";
+let selectedPaket=null;
+
+function selectGame(game){
+  selectedGame=game;
+  document.getElementById("form").style.display="block";
+  document.getElementById("gameTitle").innerText="Top Up "+game;
+  const list=document.getElementById("paketList");
+  list.innerHTML="";
+  data[game].forEach(p=>{
+    const d=document.createElement("div");
+    d.className="paket";
+    d.innerHTML=`<b>${p.name}</b><br>Rp ${p.price.toLocaleString()}`;
+    d.onclick=()=>{selectedPaket=p;alert('Paket dipilih: '+p.name)};
+    list.appendChild(d);
+  });
+  const idInput=document.getElementById("idgame");
+  const paymentSelect=document.getElementById("payment");
+  paymentSelect.innerHTML="";
+  if(game==="Pulsa"){
+    idInput.placeholder="Masukkan Nomor HP";
+    paymentSelect.innerHTML=`<option>QR DavPay</option>`;
+  }else{
+    if(game==="Free Fire") idInput.placeholder="Masukkan ID Free Fire";
+    else if(game==="Mobile Legends") idInput.placeholder="Masukkan ID ML";
+    else if(game==="Bloods Strike") idInput.placeholder="Masukkan ID Bloods Strike";
+    paymentSelect.innerHTML=`<option>DANA - 085167169821</option><option>GOPAY - 085167169821</option><option>QR DavPay</option>`;
+  }
+}
+
+function checkout(){
+  const id=document.getElementById("idgame").value;
+  const pay=document.getElementById("payment").value;
+  if(!id || !selectedPaket){alert("Isi ID / Nomor dan pilih paket!");return;}
+  const text=`Top Up\nGame / Pulsa: ${selectedGame}\nID / Nomor: ${id}\nPaket: ${selectedPaket.name}\nHarga: Rp ${selectedPaket.price.toLocaleString()}\nPembayaran: ${pay}`;
+  window.open("https://wa.me/6285167169821?text="+encodeURIComponent(text));
+}
+</script></body>
+</html>
